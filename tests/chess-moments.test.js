@@ -85,6 +85,20 @@ describe('basic examples', () => {
     );
   });
 
+  it('basic PGN with a variant header and no blank line is standard chess', () => {
+    // Arrange
+    const pgn = ['[Variant "Bughouse"]', '1. e4 e5 *'];
+
+    // Act
+    const moments = flat(pgn);
+
+    // Assert
+    expect(moments.length).to.equal(3);
+    expect(moments[2].fen).to.equal(
+      'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2'
+    );
+  });
+
   it('basic PGN as an array of moves with header information and final newlines', () => {
     // Arrange
     const pgn = [
@@ -112,6 +126,39 @@ describe('invalid PGN', () => {
   it('first move is invalid in the PGN', () => {
     // Arrange
     const pgn = '1. e5 *';
+
+    // Act
+    const moments = flat(pgn);
+
+    // Assert
+    expect(moments.length).to.equal(0);
+  });
+
+  it('later move is invalid in the PGN', () => {
+    // Arrange
+    const pgn = '1. e4 e5 2. Ke3 *';
+
+    // Act
+    const moments = flat(pgn);
+
+    // Assert
+    expect(moments.length).to.equal(0);
+  });
+
+  it('moves in another notation are invalid in the PGN', () => {
+    // Arrange
+    const pgn = '1. e4 e5 2. Sf3 Sf6 *';
+
+    // Act
+    const moments = flat(pgn);
+
+    // Assert
+    expect(moments.length).to.equal(0);
+  });
+
+  it('more than one game is invalid in the PGN', () => {
+    // Arrange
+    const pgn = '[Event "A"]\n\n1. e4 e5 *\n\n[Event "B"]\n\n1. d4 d5 *';
 
     // Act
     const moments = flat(pgn);
@@ -447,6 +494,28 @@ describe('special cases', () => {
 
     // Assert
     expect(moments[7].move).to.equal('O-O');
+  });
+
+  it('castling and promotion squares', () => {
+    // Arrange
+    const pgn = [
+      '[FEN "r3k3/6P1/8/8/8/8/8/4K2R w Kq - 0 1"]',
+      '',
+      '1. O-O O-O-O 2. g8=Q *',
+    ];
+
+    // Act
+    const moments = flat(pgn);
+
+    // Assert
+    const squares = moments
+      .slice(1)
+      .map(({ move, from, to }) => [move, from, to]);
+    expect(squares).to.deep.equal([
+      ['O-O', 'e1', 'g1'],
+      ['O-O-O', 'e8', 'c8'],
+      ['g8=Q', 'g7', 'g8'],
+    ]);
   });
 
   it('clock comments should be ignored', () => {
