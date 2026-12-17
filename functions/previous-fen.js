@@ -1,3 +1,4 @@
+const firstMove = require('./first-move');
 const matchesFen = require('./matches-fen');
 
 /**
@@ -22,6 +23,12 @@ const previousFen = (history, moves, currentDepth, previousDepth) => {
 
     const currentHistory = history.get(currentDepth);
     if (Array.isArray(currentHistory) && currentHistory.length > 0) {
+      // no move after the variation: a comment stays on the last position,
+      // a bare result gives no moment
+      if (!firstMove(moves)) {
+        return moves.startsWith('{') ? currentHistory.at(-1) : '';
+      }
+
       // try the first candidate from the current depth
       const candidate = currentHistory[0];
       if (matchesFen(moves, candidate)) {
