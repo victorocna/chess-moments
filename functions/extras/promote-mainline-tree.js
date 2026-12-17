@@ -1,4 +1,3 @@
-const { flatten } = require('lodash');
 const promoteMainline = require('./promote-mainline');
 const { makeTree } = require('../helpers');
 
@@ -10,7 +9,7 @@ const promoteMainlineTree = (moments, current) => {
     }
 
     // Flatten nested array
-    const flatMoments = flatten(moments);
+    const flatMoments = moments.flat();
     const newMoments = promoteMainline(flatMoments, current);
 
     // Group by consecutive depth sequences

@@ -1,4 +1,3 @@
-const { flatten, cloneDeep } = require('lodash');
 const { insertMomentIntoTree } = require('../helpers');
 
 /**
@@ -12,14 +11,15 @@ const addMomentToTree = (tree, newMoment) => {
     return tree;
   }
 
-  const flat = flatten(tree);
+  const flat = tree.flat();
   // Check if moment FEN already exists in the tree
   if (flat.some((moment) => moment.fen === newMoment.after)) {
     return tree;
   }
 
-  // Deep clone chess tree to avoid mutating the original
-  const clonedTree = cloneDeep(tree);
+  // Copy lines and moments, the only levels changed below, to avoid mutating
+  // the original (shapes and headers stay shared, they are never changed)
+  const clonedTree = tree.map((line) => line.map((moment) => ({ ...moment })));
 
   // Find the appropriate position to insert the moment
   let point = null;

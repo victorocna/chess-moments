@@ -1,4 +1,3 @@
-const { isEmpty } = require('lodash');
 const fen = require('../fen');
 const { getBrushCode } = require('../helpers');
 
@@ -11,7 +10,7 @@ const momentsToPgn = (moments) => {
   let pgn = '';
 
   // Return empty PGN if no moments are provided
-  if (isEmpty(moments)) {
+  if (!moments?.length) {
     pgn += `[SetUp "1"]\n`;
     pgn += `[FEN "${fen.initial}"]\n\n`;
     pgn += '*';

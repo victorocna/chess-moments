@@ -42,6 +42,25 @@ describe('addMomentToTree - Mainlines', () => {
     expect(flatTree[2].move).to.equal('e5');
   });
 
+  it('Add new moment to a tree that cannot be deep cloned, without mutating it', () => {
+    // Arrange
+    const pgn = '1. e4 *';
+    const move = {
+      san: 'e5',
+      fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
+    };
+    const moments = tree(pgn);
+    moments[0][1].onClick = () => {};
+    const original = JSON.stringify(moments);
+
+    // Act
+    const updatedTree = addMomentToTree(moments, formatMoment(move));
+
+    // Assert
+    expect(flatten(updatedTree)).to.have.length(3);
+    expect(JSON.stringify(moments)).to.equal(original);
+  });
+
   it('Return early if the new moment already exists in the tree', () => {
     // Arrange
     const pgn = '1. e4 e5 *';
