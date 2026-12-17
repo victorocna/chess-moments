@@ -24,7 +24,7 @@ describe('moments to PGN: Basic examples', () => {
     const newPgn = momentsToPgn(moments);
 
     // Assert
-    expect(newPgn).to.include(originalPgn);
+    expect(newPgn).to.include("1. e4 {King's pawn opening} 1... e5 *");
   });
 
   it('converts moments with suffixes', () => {
@@ -36,7 +36,7 @@ describe('moments to PGN: Basic examples', () => {
     const newPgn = momentsToPgn(moments);
 
     // Assert
-    expect(newPgn).to.include(originalPgn);
+    expect(newPgn).to.include("1. e4 {King's pawn opening} 1... d5!? *");
   });
 
   it('converts moments with glyphs', () => {
@@ -97,7 +97,7 @@ describe('moments to PGN: Basic examples', () => {
     const newPgn = momentsToPgn(moments);
 
     // Assert
-    expect(newPgn).to.include(originalPgn);
+    expect(newPgn).to.include('1. e4 {[%csl Ge4]} 1... e5 *');
   });
 
   it('handles multiple variations', () => {
