@@ -62,6 +62,20 @@ describe('PGN headers in first moment', () => {
     );
   });
 
+  it('should start from a lowercase fen tag', () => {
+    // Arrange
+    const fen =
+      'r4rk1/pp1qnpbp/2np2p1/2pNp1B1/2P1P3/3P1N2/PP3PPP/R2Q1RK1 w - - 0 1';
+    const pgn = [`[fen "${fen}"]`, '', '1. Nxe7+ *'];
+
+    // Act
+    const moments = flat(pgn);
+
+    // Assert
+    expect(moments[0].fen).to.equal(fen);
+    expect(moments[1].move).to.equal('Nxe7+');
+  });
+
   it('should not include headers in variation moments', () => {
     // Arrange
     const pgn = [

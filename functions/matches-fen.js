@@ -1,3 +1,5 @@
+const firstMove = require('./first-move');
+
 /**
  * Checks the first move in the PGN string to match the FEN
  *
@@ -9,7 +11,8 @@ module.exports = (pgn, fen) => {
   const fenNextColor = fenParts[1];
   const fenMoveCount = fenParts[5];
 
-  const pgnParts = pgn.split(' ')[0];
+  // comments before the first move are skipped, e.g. after a variation closes
+  const pgnParts = firstMove(pgn);
   const pgnNextColor = pgnParts.includes('...') ? 'b' : 'w';
   const pgnMoveCount = pgnParts.split('.')[0];
 

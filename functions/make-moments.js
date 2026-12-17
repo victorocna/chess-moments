@@ -1,23 +1,22 @@
-const { Chess } = require('chess.js');
+const { parsePgn } = require('chessops/pgn');
 const fen = require('./fen');
 const parser = require('./parser');
 const pgn = require('./pgn');
 const split = require('./split');
 
 const make = (sloppyPgn) => {
-  let normalizedPgn = pgn.normalize(sloppyPgn);
-  // when PGN is empty, create a default one with initial FEN
-  if (!normalizedPgn) {
-    normalizedPgn = pgn.build([], fen.initial);
-  }
+  // when PGN is empty, create a default one without moves (initial FEN)
+  const normalizedPgn = pgn.normalize(sloppyPgn) || '*';
 
-  // load PGN and check headers for existing FEN
-  const chess = new Chess(); // can throw if PGN is invalid
-  chess.loadPgn(normalizedPgn);
-  const headers = chess.getHeaders();
+  // check headers for existing FEN, moves are validated by the parser
+  const [game, ...otherGames] = parsePgn(normalizedPgn);
+  if (otherGames.length) {
+    throw new Error('Only one game per PGN is supported');
+  }
+  const headers = Object.fromEntries(game.headers);
 
   const store = {
-    fen: fen.normalize(headers.FEN) || fen.initial, // current FEN
+    fen: fen.normalize(headers.FEN || headers.fen) || fen.initial, // current FEN
     depth: 1, // current depth
   };
 

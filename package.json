@@ -5,7 +5,6 @@
   "main": "index.js",
   "files": [
     "index.js",
-    "chess.js",
     "functions/**/*.js",
     "constants/**/*.js"
   ],
@@ -24,17 +23,17 @@
     "pgn"
   ],
   "license": "MIT",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
   "dependencies": {
-    "chess.js": "github:brobert1/chess.js#master"
+    "chessops": "^0.15.2"
   },
   "devDependencies": {
     "chai": "^4.3.7",
     "eslint": "^8.29.0",
     "lodash": "^4.17.21",
-    "mocha": "^10.1.0",
+    "mocha": "^12.0.3",
     "prettier": "^2.8.0"
-  },
-  "overrides": {
-    "serialize-javascript": "^7.0.5"
   }
 }

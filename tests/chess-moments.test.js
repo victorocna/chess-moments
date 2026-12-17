@@ -85,6 +85,20 @@ describe('basic examples', () => {
     );
   });
 
+  it('basic PGN with a variant header and no blank line is standard chess', () => {
+    // Arrange
+    const pgn = ['[Variant "Bughouse"]', '1. e4 e5 *'];
+
+    // Act
+    const moments = flat(pgn);
+
+    // Assert
+    expect(moments.length).to.equal(3);
+    expect(moments[2].fen).to.equal(
+      'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2'
+    );
+  });
+
   it('basic PGN as an array of moves with header information and final newlines', () => {
     // Arrange
     const pgn = [
@@ -112,6 +126,39 @@ describe('invalid PGN', () => {
   it('first move is invalid in the PGN', () => {
     // Arrange
     const pgn = '1. e5 *';
+
+    // Act
+    const moments = flat(pgn);
+
+    // Assert
+    expect(moments.length).to.equal(0);
+  });
+
+  it('later move is invalid in the PGN', () => {
+    // Arrange
+    const pgn = '1. e4 e5 2. Ke3 *';
+
+    // Act
+    const moments = flat(pgn);
+
+    // Assert
+    expect(moments.length).to.equal(0);
+  });
+
+  it('moves in another notation are invalid in the PGN', () => {
+    // Arrange
+    const pgn = '1. e4 e5 2. Sf3 Sf6 *';
+
+    // Act
+    const moments = flat(pgn);
+
+    // Assert
+    expect(moments.length).to.equal(0);
+  });
+
+  it('more than one game is invalid in the PGN', () => {
+    // Arrange
+    const pgn = '[Event "A"]\n\n1. e4 e5 *\n\n[Event "B"]\n\n1. d4 d5 *';
 
     // Act
     const moments = flat(pgn);
@@ -331,6 +378,100 @@ describe('with comments and variations', () => {
     // Assert
     expect(moments[3].comment).to.equal('the scandinavian defence');
   });
+
+  it('comment after a variation closes, white to move', () => {
+    // Arrange
+    const pgn = '1. e4 e5 (1... c5) {Back to the main line} 2. Nf3 *';
+
+    // Act
+    const moments = flat(pgn);
+
+    // Assert
+    const back = moments.find((m) => m.comment === 'Back to the main line');
+    expect(back.fen).to.equal(
+      'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2'
+    );
+    expect(moments.at(-1).move).to.equal('Nf3');
+    expect(moments.at(-1).fen).to.equal(
+      'rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2'
+    );
+  });
+
+  it('comments after a variation closes, black to move', () => {
+    // Arrange
+    const pgn = '1. e4 (1. d4 d5) {Back} {to e4} 1... e5 *';
+
+    // Act
+    const moments = flat(pgn);
+
+    // Assert
+    expect(moments.at(-2).comment).to.equal('Back to e4');
+    expect(moments.at(-1).move).to.equal('e5');
+    expect(moments.at(-1).fen).to.equal(
+      'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2'
+    );
+  });
+
+  it('comment after a nested variation closes', () => {
+    // Arrange
+    const pgn =
+      '1. e4 e5 (1... c5 2. Nf3 (2. c3 d5) {Back to Nf3} 2... d6) 2. Nf3 *';
+
+    // Act
+    const moments = flat(pgn);
+
+    // Assert
+    const d6 = moments.find((m) => m.move === 'd6');
+    expect(d6.depth).to.equal(2);
+    expect(d6.fen).to.equal(
+      'rnbqkbnr/pp2pppp/3p4/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3'
+    );
+  });
+
+  it('comment after a variation closes, no more moves', () => {
+    // Arrange
+    const withResult = '1. e4 e5 (1... c5) {The end} *';
+    const withoutResult = '1. e4 e5 (1... c5) {The end}';
+
+    // Act
+    const moments = flat(withResult);
+
+    // Assert
+    expect(moments.length).to.equal(6);
+    expect(moments[5].depth).to.equal(1);
+    expect(moments[5].comment).to.equal('The end');
+    expect(moments[5].fen).to.equal(
+      'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2'
+    );
+    expect(flat(withoutResult)).to.deep.equal(moments);
+  });
+
+  it('comment after a nested variation closes, no more moves', () => {
+    // Arrange
+    const pgn = '1. e4 e5 (1... c5 2. Nf3 (2. c3) {Back to Nf3}) *';
+
+    // Act
+    const moments = flat(pgn);
+
+    // Assert
+    expect(moments.at(-1).depth).to.equal(2);
+    expect(moments.at(-1).comment).to.equal('Back to Nf3');
+    expect(moments.at(-1).fen).to.equal(
+      'rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2'
+    );
+  });
+
+  it('result after a variation closes adds no moment', () => {
+    // Arrange
+    const pgn = '1. e4 e5 (1... c5) 1-0';
+
+    // Act
+    const moments = flat(pgn);
+
+    // Assert
+    expect(moments.length).to.equal(5);
+    expect(moments.at(-1).move).to.equal('c5');
+  });
 });
 
 describe('with consecutive variations', () => {
@@ -447,6 +588,28 @@ describe('special cases', () => {
 
     // Assert
     expect(moments[7].move).to.equal('O-O');
+  });
+
+  it('castling and promotion squares', () => {
+    // Arrange
+    const pgn = [
+      '[FEN "r3k3/6P1/8/8/8/8/8/4K2R w Kq - 0 1"]',
+      '',
+      '1. O-O O-O-O 2. g8=Q *',
+    ];
+
+    // Act
+    const moments = flat(pgn);
+
+    // Assert
+    const squares = moments
+      .slice(1)
+      .map(({ move, from, to }) => [move, from, to]);
+    expect(squares).to.deep.equal([
+      ['O-O', 'e1', 'g1'],
+      ['O-O-O', 'e8', 'c8'],
+      ['g8=Q', 'g7', 'g8'],
+    ]);
   });
 
   it('clock comments should be ignored', () => {

@@ -1,4 +1,3 @@
-const { flatten } = require('lodash');
 const splitByMoveIndex = require('../split-by-move');
 const tree = require('../tree');
 
@@ -21,7 +20,7 @@ const moveTrainer = (sloppyPgn, fen) => {
   }
 
   // Get the current move from the move index
-  const current = flatten(moments).find((moment) => moment.fen === fen);
+  const current = moments.flat().find((moment) => moment.fen === fen);
 
   // Split the moments into two groups
   const { before, after } = splitByMoveIndex(moments, current);
